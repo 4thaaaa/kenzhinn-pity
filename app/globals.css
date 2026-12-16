@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-mist: #f3f4fa;
+  --color-ink: #20243f;
+  --color-slate: #5d6283;
+  --color-sky: #3f6fd8;
+  --color-track: #dadeee;
+  --color-glow: #f1dda8;
+  --color-star: #d9962b;
+  --color-star-ink: #7a4e00;
+  --color-ember: #c8412f;
+
+  --font-display: var(--font-bricolage), sans-serif;
+  --font-body: var(--font-figtree), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Kilau bintang berkedip pelan; mati otomatis kalau perangkat memakai "reduce motion" */
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    animation: twinkle 6s ease-in-out infinite;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 350ms ease-out both;
+  }
 }
