@@ -10,6 +10,7 @@ import WishIcon from "@/components/WishIcon";
 import GameImport from "@/components/GameImport";
 import PityPanel from "@/components/PityPanel";
 import PageHeader from "@/components/PageHeader";
+import TutorialModal from "@/components/TutorialModal";
 
 const PAGE = 50;
 
@@ -110,6 +111,7 @@ export default function WishList() {
   const [limit, setLimit] = useState(PAGE);
   const [message, setMessage] = useState<string | null>(null);
   const [showGame, setShowGame] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -203,6 +205,12 @@ export default function WishList() {
           >
             Import file
           </button>
+          <button
+            onClick={() => setShowTutorial(true)}
+            className={`rounded-2xl border border-ink/10 bg-white/70 px-4 py-2.5 font-medium backdrop-blur-sm hover:bg-white ${ring}`}
+          >
+            Tutorial
+          </button>
           <input
             ref={fileRef}
             type="file"
@@ -213,6 +221,7 @@ export default function WishList() {
         </div>
 
       {showGame && <GameImport pulls={pulls} onDone={applyImport} />}
+      <TutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
 
       {message && (
         <p role="status" className="mb-4 rounded-xl bg-white/70 px-4 py-2 text-sm text-slate">
