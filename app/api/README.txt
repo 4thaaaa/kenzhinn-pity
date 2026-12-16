@@ -8,3 +8,5 @@ npm update genshin-db
 npm run update:icons
 
 npm run update:showcase
+
+HAVE FUN
