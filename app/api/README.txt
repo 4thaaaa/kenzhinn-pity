@@ -7,4 +7,4 @@ OPEN TERMINAL AND COPAS THIS TEXT FOR ICON UPDATE
 npm update genshin-db
 npm run update:icons
 
-npm run update:showcase;
+npm run update:showcase

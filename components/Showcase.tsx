@@ -5,6 +5,9 @@ import type { ShowcaseProfile } from "@/lib/enka";
 import CharacterDetail from "@/components/CharacterDetail";
 import PageHeader from "@/components/PageHeader";
 import UiImage from "@/components/UiImage";
+import DownloadButton from "@/components/DownloadButton";
+import { fileSlug } from "@/lib/card-kit";
+import { renderShowcaseCard } from "@/lib/showcase-card";
 
 const UID_KEY = "genshin-pity:uid";
 
@@ -201,12 +204,18 @@ export default function Showcase() {
                   );
                 })}
               </div>
-
-              {current && (
-                <div key={`${current.id}-${selected}`} className="fade-up mt-3">
-                  <CharacterDetail c={current} />
-                </div>
-              )}
+                {current && (
+                  <div key={`${current.id}-${selected}`} className="fade-up mt-3">
+                    <div className="mb-3 flex justify-end">
+                      <DownloadButton
+                        label="Unduh kartu karakter"
+                        filename={() => `${fileSlug(current.name)}-${profile.uid}`}
+                        render={(env) => renderShowcaseCard(env, profile, current)}
+                      />
+                    </div>
+                    <CharacterDetail c={current} />
+                  </div>
+                )}
             </>
           )}
         </>

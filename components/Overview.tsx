@@ -7,6 +7,7 @@ import { BANNER_CONFIG } from "@/lib/banners";
 import { calculatePity } from "@/lib/pity";
 import { loadPulls } from "@/lib/storage";
 import PageHeader from "@/components/PageHeader";
+import PityDownload from "@/components/PityDownload";
 
 const BANNERS: BannerType[] = ["character", "weapon", "standard", "chronicled"];
 
@@ -154,6 +155,9 @@ export default function Overview() {
         </div>
       ) : (
         <div className="space-y-4">
+          <div className="flex justify-end">
+            <PityDownload pulls={pulls} />
+          </div>
           <div className="grid grid-cols-3 gap-3">
             {[
               { label: "Total pull", value: stats.total },

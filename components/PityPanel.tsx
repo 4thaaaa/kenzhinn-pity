@@ -1,6 +1,7 @@
 import { BannerType, Pull } from "@/lib/types";
 import { BANNER_CONFIG } from "@/lib/banners";
 import { calculatePity } from "@/lib/pity";
+import PityDownload from "@/components/PityDownload";
 
 const tag = "rounded-lg px-2.5 py-0.5 text-sm font-medium";
 
@@ -92,6 +93,9 @@ export default function PityPanel({
             : "Belum ada pull di banner ini."}{" "}
         Soft pity mulai di pull {softPity5}, hard pity dalam {toHard} pull lagi.
       </p>
+      <div className="mt-4 flex justify-end">
+        <PityDownload pulls={pulls} />
+      </div>
     </section>
   );
 }
