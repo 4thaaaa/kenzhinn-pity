@@ -31,6 +31,7 @@ for (const name of genshindb.characters("names", { matchCategories: true }) ?? [
   if (!c) continue;
   characters[c.id] = {
     name: c.name,
+    rarity: c.rarity ?? null,
     element: c.elementText || null,
     // karakter baru kadang belum punya data gambar di paket: tebak dari pola nama file
     icon:

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "update:icons": "node scripts/build-icon-map.mjs",
-    "update:showcase": "node scripts/build-enka-data.mjs"
+    "update:showcase": "node scripts/build-enka-data.mjs",
+    "update:data": "npm install -D genshin-db@latest && node scripts/build-icon-map.mjs && node scripts/build-enka-data.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -22,7 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "genshin-db": "^5.2.15",
+    "genshin-db": "^5.2.17",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
