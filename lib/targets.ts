@@ -1,7 +1,8 @@
 import data from "./enka-data.json";
 import { BANNER_CONFIG } from "./banners";
+import { iconFile } from "./icons";
 import { calculatePity } from "./pity";
-import type { BannerType, Pull } from "./types";
+import type { BannerType, FiveStarRecord, Pull } from "./types";
 
 /* ---------- Tipe ---------- */
 
@@ -76,7 +77,7 @@ export function saveResources(res: Resources) {
 /* ---------- Daftar nama untuk saran ---------- */
 
 interface EnkaData {
-  characters: Record<string, { name: string; rarity?: number | null }>;
+  characters: Record<string, { name: string; rarity?: number | null; element?: string | null }>;
   weapons: Record<string, { name: string; rarity: number }>;
 }
 const DATA = data as unknown as EnkaData;
@@ -101,6 +102,20 @@ export function targetOptions(kind: TargetKind): string[] {
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
+// Info visual untuk menampilkan target: nama file ikon dan elemen (khusus karakter)
+export function targetInfo(t: Target): { icon: string | null; element: string | null } {
+  const icon = iconFile(t.name);
+  let element: string | null = null;
+  if (t.kind === "character") {
+    const n = t.name.replace(/’/g, "'").trim().toLowerCase();
+    const entry = Object.entries(DATA.characters).find(
+      ([key, c]) => !key.includes("-") && c.name.replace(/’/g, "'").trim().toLowerCase() === n,
+    );
+    element = entry?.[1].element ?? null;
+  }
+  return { icon, element };
+}
+
 /* ---------- Perhitungan ---------- */
 
 const norm = (s: string) => s.replace(/’/g, "'").trim().toLowerCase();
@@ -122,6 +137,8 @@ export interface TargetPlan {
   guaranteed: boolean;
   hardPity: number;
   hasGuarantee: boolean;
+  lastFive: FiveStarRecord | null; // 5★ terakhir di banner ini (dasar status guarantee)
+  winMax: number; // pull maksimal kalau menang 50/50
   need: number; // pull maksimal untuk target ini (0 kalau sudah tercapai)
   cumulative: number; // total pull maksimal dari target pertama sampai ini
   shortfall: number; // kekurangan dibanding pull yang tersedia
@@ -170,15 +187,18 @@ export function planTargets(
     const achievedBy = findAchieved(target, pulls, used);
 
     let need = 0;
+    let winMax = 0;
     let startsFromCurrent = false;
 
     if (!achievedBy) {
       if (!started.has(banner)) {
         startsFromCurrent = true;
         const toHard = Math.max(cfg.hardPity5 - state.currentPity5, 1);
+        winMax = toHard;
         need = cfg.hasGuarantee && !state.guaranteed ? toHard + cfg.hardPity5 : toHard;
         started.add(banner);
       } else {
+        winMax = cfg.hardPity5;
         need = cfg.hasGuarantee ? cfg.hardPity5 * 2 : cfg.hardPity5;
       }
       running += need;
@@ -193,6 +213,8 @@ export function planTargets(
       guaranteed: state.guaranteed,
       hardPity: cfg.hardPity5,
       hasGuarantee: cfg.hasGuarantee,
+      lastFive: state.fiveStars.length ? state.fiveStars[state.fiveStars.length - 1] : null,
+      winMax,
       need,
       cumulative: achievedBy ? 0 : running,
       shortfall: achievedBy ? 0 : Math.max(running - available, 0),

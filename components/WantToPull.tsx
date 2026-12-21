@@ -18,7 +18,7 @@ import {
   saveTargets,
   targetOptions,
 } from "@/lib/targets";
-import type { Pull } from "@/lib/types";
+import type { FiveStarRecord, Pull } from "@/lib/types";
 
 const glass =
   "rounded-3xl border border-white/80 bg-white/70 shadow-sm shadow-indigo-900/5 backdrop-blur-sm";
@@ -34,6 +34,14 @@ const BANNER_LABEL = {
   character: "Character Event Wish",
   weapon: "Weapon Event Wish",
 } as const;
+
+// Penjelasan singkat hasil 5★ terakhir, dasar penentuan status guarantee
+function describeLast(r: FiveStarRecord): string {
+  if (r.isGuaranteed) return "guaranteed terpakai, status kembali ke 50/50";
+  if (r.won5050 === true) return "menang 50/50";
+  if (r.won5050 === false) return "kalah 50/50, jadi berikutnya dijamin featured";
+  return "banner tanpa 50/50";
+}
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("id-ID", {
@@ -195,6 +203,20 @@ function TargetCard({
             </p>
           )}
 
+          {plan.startsFromCurrent && (
+            <p className="text-sm text-slate">
+              {plan.lastFive ? (
+                <>
+                  5★ terakhir di banner ini:{" "}
+                  <strong className="text-ink">{plan.lastFive.pull.name}</strong> (
+                  {describeLast(plan.lastFive)}).
+                </>
+              ) : (
+                "Belum ada 5★ di data banner ini, jadi dihitung sejak pull pertama dengan status 50/50."
+              )}
+            </p>
+          )}
+
           <p>
             Maksimal{" "}
             <strong className="font-display text-lg tabular-nums">{fmt(plan.need)} pull</strong>{" "}
@@ -202,6 +224,26 @@ function TargetCard({
               ≈ {fmt(plan.need * PRIMOGEMS_PER_PULL)} primogem
             </span>
           </p>
+          {plan.need > plan.winMax ? (
+            <ul className="space-y-0.5 text-sm text-slate">
+              <li>
+                Kalau menang 50/50: maksimal{" "}
+                <strong className="tabular-nums text-ink">{fmt(plan.winMax)}</strong> pull
+              </li>
+              <li>
+                Kalau kalah 50/50: maksimal{" "}
+                <strong className="tabular-nums text-ink">{fmt(plan.need)}</strong> pull (
+                {fmt(plan.winMax)} + {fmt(plan.hardPity)})
+              </li>
+            </ul>
+          ) : (
+            <p className="text-sm text-slate">
+              Dijamin featured
+              {plan.hardPity - plan.pity === plan.need
+                ? `: ${plan.hardPity} − ${plan.pity} = ${plan.need} pull sampai hard pity.`
+                : "."}
+            </p>
+          )}
           {pending > 1 && (
             <p className="text-sm text-slate">
               Kumulatif sampai target ini{" "}
@@ -423,7 +465,9 @@ export default function WantToPull() {
           <p className="text-sm text-slate">
             Angka adalah batas maksimal: kalah 50/50 lalu sampai hard pity, jadi biasanya
             kamu butuh lebih sedikit. Urutan target menentukan prioritas, dan target di banner
-            yang sama dihitung berurutan.
+            yang sama dihitung berurutan. Pity dan status guarantee dihitung dari riwayat yang
+            kamu impor; game hanya menyimpan sekitar 6 bulan riwayat wish, jadi 5★ terakhir yang
+            lebih lama dari itu tidak bisa diketahui.
           </p>
         )}
       </div>

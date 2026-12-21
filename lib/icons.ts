@@ -24,3 +24,8 @@ export function iconCandidates(name: string): string[] {
   // nama tidak ada di peta: coba file lokal (opsional), lalu kotak huruf
   return [`/icons/${slug}.png`];
 }
+
+// Nama file ikon (mis. "UI_AvatarIcon_Furina") untuk nama karakter/senjata, atau null
+export function iconFile(name: string): string | null {
+  return (iconMap as Record<string, string>)[iconSlug(name)] ?? null;
+}

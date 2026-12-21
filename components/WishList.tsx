@@ -11,6 +11,7 @@ import GameImport from "@/components/GameImport";
 import PityPanel from "@/components/PityPanel";
 import PageHeader from "@/components/PageHeader";
 import TutorialModal from "@/components/TutorialModal";
+import PriorityTarget from "@/components/PriorityTarget";
 
 const PAGE = 50;
 
@@ -252,6 +253,12 @@ export default function WishList() {
         </div>
       ) : (
         <>
+        
+        {/* Target utama */}
+          <div className="mb-5">
+            <PriorityTarget pulls={pulls} />
+          </div>
+
           {/* Tab banner */}
           <div role="tablist" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {TABS.map((t) => {
