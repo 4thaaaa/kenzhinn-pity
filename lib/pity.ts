@@ -1,6 +1,7 @@
 import { Pull, PityResult, BannerType } from "./types";
 import { BANNER_CONFIG } from "./banners";
 import { compareIds } from "./gacha";
+import { isFeaturedPull } from "./featured";
 
 function comparePulls(a: Pull, b: Pull): number {
   const t = new Date(a.time).getTime() - new Date(b.time).getTime();
@@ -32,7 +33,7 @@ export function calculatePity(allPulls: Pull[], banner: BannerType): PityResult 
           isGuaranteed = true;
           guaranteed = false;
         } else {
-          won5050 = pull.isFeatured ?? false;
+          won5050 = isFeaturedPull(pull);
           guaranteed = !won5050;
         }
       }
@@ -87,7 +88,7 @@ export function annotatePulls(allPulls: Pull[], banner: BannerType): AnnotatedPu
           isGuaranteed = true;
           guaranteed = false;
         } else {
-          won5050 = pull.isFeatured ?? false;
+          won5050 = isFeaturedPull(pull);
           guaranteed = !won5050;
         }
       }

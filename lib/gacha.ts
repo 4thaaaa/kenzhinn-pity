@@ -16,7 +16,7 @@ const BANNER_BY_TYPE: Record<string, BannerType> = {
 
 // 5★ yang bisa muncul sebagai "kalah 50/50". Perbarui kalau Standard Wish berubah.
 const STANDARD_5STAR_CHARACTERS = [
-  "Jean", "Diluc", "Mona", "Qiqi", "Keqing", "Tighnari", "Dehya",
+  "Jean", "Diluc", "Mona", "Qiqi", "Keqing", "Tighnari", "Dehya", "M"
 ];
 const STANDARD_5STAR_WEAPONS = [
   "Amos' Bow", "Skyward Harp", "Lost Prayer to the Sacred Winds",

@@ -20,12 +20,14 @@ export function savePulls(pulls: Pull[]) {
   }
 }
 
-// Validasi isi file JSON hasil import
+// Validasi isi file JSON hasil import. Menerima dua bentuk:
+// daftar pull biasa, atau file cadangan { pulls: [...] } dari tombol "Unduh data".
 export function parseImport(data: unknown): Pull[] {
-  if (!Array.isArray(data)) {
-    throw new Error("Format salah: isi file harus berupa array JSON.");
+  const list = Array.isArray(data) ? data : (data as { pulls?: unknown } | null)?.pulls;
+  if (!Array.isArray(list)) {
+    throw new Error("Format salah: file harus berisi daftar pull atau file cadangan dari website ini.");
   }
-  return data.map((item, i) => {
+  return list.map((item, i) => {
     const p = item as Partial<Pull>;
     const valid =
       p.id &&
