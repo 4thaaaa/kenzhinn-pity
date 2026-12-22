@@ -38,7 +38,7 @@ export default function PityPanel({
   return (
     <section
       aria-label="Pity saat ini"
-      className="mt-4 rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm shadow-indigo-900/5 backdrop-blur-sm"
+      className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm shadow-indigo-900/5 backdrop-blur-sm"
     >
       <div className="flex items-end justify-between gap-4">
         <div>

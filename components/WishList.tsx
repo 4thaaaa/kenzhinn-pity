@@ -8,10 +8,10 @@ import { clearPulls, loadPulls, parseImport, savePulls } from "@/lib/storage";
 import { dummyPulls } from "@/lib/dummy";
 import WishIcon from "@/components/WishIcon";
 import GameImport from "@/components/GameImport";
-import PityPanel from "@/components/PityPanel";
 import PageHeader from "@/components/PageHeader";
-import TutorialModal from "@/components/TutorialModal";
+import PityPanel from "@/components/PityPanel";
 import PriorityTarget from "@/components/PriorityTarget";
+import TutorialModal from "@/components/TutorialModal";
 
 const PAGE = 50;
 
@@ -84,16 +84,13 @@ function pityPill(a: AnnotatedPull) {
 
 function WishItem({ a }: { a: AnnotatedPull }) {
   const r = a.pull.rarity;
-  const bannerLabel = TABS.find((t) => t.id === a.pull.banner)?.label;
 
   return (
     <li className={`flex items-center gap-3 rounded-2xl border p-3 ${CARD_STYLE[r]}`}>
       <WishIcon name={a.pull.name} rarity={r} />
       <div className="min-w-0 flex-1">
         <p className={`truncate text-lg font-semibold ${NAME_STYLE[r]}`}>{a.pull.name}</p>
-        <p className="truncate text-sm text-slate">
-          {bannerLabel} · {formatTime(a.pull.time)}
-        </p>
+        <p className="truncate text-sm text-slate">{formatTime(a.pull.time)}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <Badge a={a} />
@@ -192,46 +189,54 @@ export default function WishList() {
   return (
     <div>
       <PageHeader title="Wishes" subtitle="Riwayat pull dan pity setiap banner." />
-        <div className="mb-5 flex flex-wrap gap-2">
-          <button
-            onClick={() => setShowGame((v) => !v)}
-            aria-expanded={showGame}
-            className={`rounded-2xl bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 ${ring}`}
-          >
-            Import dari game
-          </button>
-          <button
-            onClick={() => fileRef.current?.click()}
-            className={`rounded-2xl border border-ink/10 bg-white px-4 py-2.5 font-medium hover:bg-white/60 ${ring}`}
-          >
-            Import file
-          </button>
-          <button
-            onClick={() => setShowTutorial(true)}
-            className={`rounded-2xl border border-ink/10 bg-white/70 px-4 py-2.5 font-medium backdrop-blur-sm hover:bg-white ${ring}`}
-          >
-            Tutorial
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleFile}
-            className="hidden"
-          />
-        </div>
 
-      {showGame && <GameImport pulls={pulls} onDone={applyImport} />}
+      <div className="mb-5 flex flex-wrap gap-2">
+        <button
+          onClick={() => setShowGame((v) => !v)}
+          aria-expanded={showGame}
+          className={`rounded-2xl bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 ${ring}`}
+        >
+          Import dari game
+        </button>
+        <button
+          onClick={() => fileRef.current?.click()}
+          className={`rounded-2xl border border-ink/10 bg-white/70 px-4 py-2.5 font-medium backdrop-blur-sm hover:bg-white ${ring}`}
+        >
+          Import file
+        </button>
+        <button
+          onClick={() => setShowTutorial(true)}
+          className={`rounded-2xl border border-ink/10 bg-white/70 px-4 py-2.5 font-medium backdrop-blur-sm hover:bg-white ${ring}`}
+        >
+          Tutorial
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleFile}
+          className="hidden"
+        />
+      </div>
+
+      {showGame && (
+        <div className="max-w-3xl">
+          <GameImport pulls={pulls} onDone={applyImport} />
+        </div>
+      )}
       <TutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
 
       {message && (
-        <p role="status" className="mb-4 rounded-xl bg-white/70 px-4 py-2 text-sm text-slate">
+        <p
+          role="status"
+          className="mb-4 max-w-3xl rounded-xl bg-white/70 px-4 py-2 text-sm text-slate"
+        >
           {message}
         </p>
       )}
 
       {ready && pulls.length === 0 ? (
-        <div className="rounded-2xl border border-ink/10 bg-white/60 p-8 text-center">
+        <div className="mx-auto max-w-xl rounded-2xl border border-ink/10 bg-white/70 p-8 text-center backdrop-blur-sm">
           <p className="font-semibold">Belum ada data wish</p>
           <p className="mt-1 text-sm text-slate">
             Import riwayat pull kamu dari game atau lewat file JSON untuk mulai melihat pity.
@@ -252,144 +257,154 @@ export default function WishList() {
           </div>
         </div>
       ) : (
-        <>
-        
-        {/* Target utama */}
-          <div className="mb-5">
+        // Layar lebar: daftar di kiri, target utama dan pity di kolom kanan.
+        // Layar sempit: target utama di atas, lalu tab, pity, dan daftar.
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
+          <aside className="space-y-4 lg:order-2 lg:sticky lg:top-6 lg:-m-1 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:p-1">
             <PriorityTarget pulls={pulls} />
-          </div>
+            <div className="hidden lg:block">
+              <PityPanel banner={banner} pulls={pulls} />
+            </div>
+          </aside>
 
-          {/* Tab banner */}
-          <div role="tablist" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            {TABS.map((t) => {
-              const active = banner === t.id;
-              return (
-                <button
-                  key={t.id}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setBanner(t.id);
-                    if (t.id === "character" && rarity === 3) setRarity(0);
-                    setLimit(PAGE);
-                  }}
-                  className={`flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-base font-medium transition-colors ${ring} ${
-                    active
-                      ? "border-ink/10 bg-white shadow-sm"
-                      : "border-transparent text-slate hover:text-ink"
-                  }`}
-                >
-                  <span className={`size-2.5 rounded-full ${t.dot}`} />
-                  {t.label}
-                  <span className="rounded-md bg-track/60 px-2 py-0.5 text-sm tabular-nums text-slate">
-                    {counts[t.id]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Pity saat ini */}
-          <PityPanel banner={banner} pulls={pulls} />
-
-          {/* Filter + cari */}
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <div className="min-w-0 lg:order-1">
+            {/* Tab banner */}
             <div
-              role="group"
-              aria-label="Filter rarity"
-              className="flex rounded-2xl border border-ink/10 bg-white/60 p-1"
+              role="tablist"
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0"
             >
-              {rarityOptions.map((f) => {
-                const active = rarity === f.value;
+              {TABS.map((t) => {
+                const active = banner === t.id;
                 return (
                   <button
-                    key={f.value}
-                    aria-pressed={active}
+                    key={t.id}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => {
-                      setRarity(f.value);
+                      setBanner(t.id);
+                      if (t.id === "character" && rarity === 3) setRarity(0);
                       setLimit(PAGE);
                     }}
-                    className={`flex-1 rounded-xl px-4 py-2 text-base font-medium transition-colors ${ring} ${
-                      active ? "bg-white shadow-sm" : "text-slate hover:text-ink"
+                    className={`flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-base font-medium transition-colors ${ring} ${
+                      active
+                        ? "border-ink/10 bg-white shadow-sm"
+                        : "border-transparent text-slate hover:text-ink"
                     }`}
                   >
-                    {f.label}
+                    <span className={`size-2.5 rounded-full ${t.dot}`} />
+                    {t.label}
+                    <span className="rounded-md bg-track/60 px-2 py-0.5 text-sm tabular-nums text-slate">
+                      {counts[t.id]}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            <label className="flex-1">
-              <span className="sr-only">Cari nama</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setLimit(PAGE);
-                }}
-                placeholder="Cari nama"
-                className={`w-full rounded-2xl border border-ink/10 bg-white/60 px-4 py-3 text-base placeholder:text-slate ${ring}`}
-              />
-            </label>
-          </div>
+            {/* Pity saat ini: di sini hanya untuk layar sempit */}
+            <div className="mt-4 lg:hidden">
+              <PityPanel banner={banner} pulls={pulls} />
+            </div>
 
-          <p className="mt-4 text-right text-slate tabular-nums">
-            {filtered.length} dari {annotated.length}
-          </p>
-
-          {/* Daftar */}
-          {visible.length > 0 ? (
-            <ul className="mt-3 space-y-3">
-              {visible.map((a) => (
-                <WishItem key={a.pull.id} a={a} />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-8 text-center text-slate">Tidak ada pull yang cocok.</p>
-          )}
-
-          {filtered.length > visible.length && (
-            <button
-              onClick={() => setLimit((l) => l + PAGE)}
-              className={`mt-4 w-full rounded-2xl border border-ink/10 bg-white/60 py-3 font-medium hover:bg-white ${ring}`}
-            >
-              Tampilkan lebih banyak
-            </button>
-          )}
-
-          {/* Hapus data */}
-          <div className="mt-10 border-t border-ink/10 pt-6 text-center">
-            {!confirmClear ? (
-              <button
-                onClick={() => setConfirmClear(true)}
-                className={`text-sm font-medium text-rose-700 hover:underline ${ring}`}
+            {/* Filter + cari */}
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <div
+                role="group"
+                aria-label="Filter rarity"
+                className="flex rounded-2xl border border-ink/10 bg-white/60 p-1"
               >
-                Hapus semua data wish
-              </button>
-            ) : (
-              <div role="alert">
-                <p className="text-sm">
-                  Semua data wish yang tersimpan di browser ini akan dihapus. Lanjutkan?
-                </p>
-                <div className="mt-3 flex justify-center gap-3">
-                  <button
-                    onClick={handleClear}
-                    className={`rounded-2xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 ${ring}`}
-                  >
-                    Ya, hapus
-                  </button>
-                  <button
-                    onClick={() => setConfirmClear(false)}
-                    className={`rounded-2xl border border-ink/10 bg-white px-4 py-2 text-sm font-medium hover:bg-white/60 ${ring}`}
-                  >
-                    Batal
-                  </button>
-                </div>
+                {rarityOptions.map((f) => {
+                  const active = rarity === f.value;
+                  return (
+                    <button
+                      key={f.value}
+                      aria-pressed={active}
+                      onClick={() => {
+                        setRarity(f.value);
+                        setLimit(PAGE);
+                      }}
+                      className={`flex-1 rounded-xl px-4 py-2 text-base font-medium transition-colors ${ring} ${
+                        active ? "bg-white shadow-sm" : "text-slate hover:text-ink"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
               </div>
+
+              <label className="flex-1">
+                <span className="sr-only">Cari nama</span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setLimit(PAGE);
+                  }}
+                  placeholder="Cari nama"
+                  className={`w-full rounded-2xl border border-ink/10 bg-white/60 px-4 py-3 text-base placeholder:text-slate ${ring}`}
+                />
+              </label>
+            </div>
+
+            <p className="mt-4 text-right text-slate tabular-nums">
+              {filtered.length} dari {annotated.length}
+            </p>
+
+            {/* Daftar: dua kolom di layar lebar */}
+            {visible.length > 0 ? (
+              <ul className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {visible.map((a) => (
+                  <WishItem key={a.pull.id} a={a} />
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-8 text-center text-slate">Tidak ada pull yang cocok.</p>
             )}
+
+            {filtered.length > visible.length && (
+              <button
+                onClick={() => setLimit((l) => l + PAGE)}
+                className={`mt-4 w-full rounded-2xl border border-ink/10 bg-white/60 py-3 font-medium hover:bg-white ${ring}`}
+              >
+                Tampilkan lebih banyak
+              </button>
+            )}
+
+            {/* Hapus data */}
+            <div className="mt-10 border-t border-ink/10 pt-6 text-center">
+              {!confirmClear ? (
+                <button
+                  onClick={() => setConfirmClear(true)}
+                  className={`text-sm font-medium text-rose-700 hover:underline ${ring}`}
+                >
+                  Hapus semua data wish
+                </button>
+              ) : (
+                <div role="alert">
+                  <p className="text-sm">
+                    Semua data wish yang tersimpan di browser ini akan dihapus. Lanjutkan?
+                  </p>
+                  <div className="mt-3 flex justify-center gap-3">
+                    <button
+                      onClick={handleClear}
+                      className={`rounded-2xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 ${ring}`}
+                    >
+                      Ya, hapus
+                    </button>
+                    <button
+                      onClick={() => setConfirmClear(false)}
+                      className={`rounded-2xl border border-ink/10 bg-white px-4 py-2 text-sm font-medium hover:bg-white/60 ${ring}`}
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

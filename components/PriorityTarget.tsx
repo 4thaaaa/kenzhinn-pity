@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import UiImage from "@/components/UiImage";
-import { BANNER_CONFIG } from "@/lib/banners";
 import {
   PRIMOGEMS_PER_PULL,
   Resources,
@@ -14,6 +13,7 @@ import {
   planTargets,
   targetInfo,
 } from "@/lib/targets";
+import { BANNER_CONFIG } from "@/lib/banners";
 import type { Pull } from "@/lib/types";
 
 const THEME: Record<string, { bg: string; chip: string }> = {
@@ -43,7 +43,7 @@ const fmt = (n: number) => n.toLocaleString("id-ID");
 
 function Badge({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={`rounded-lg px-2.5 py-0.5 text-sm font-medium ${className}`}>
+    <span className={`shrink-0 rounded-lg px-2.5 py-0.5 text-sm font-medium ${className}`}>
       {children}
     </span>
   );
@@ -51,7 +51,7 @@ function Badge({ className, children }: { className: string; children: ReactNode
 
 function Message({ text, cta }: { text: string; cta: string }) {
   return (
-    <section className={`${glass} flex flex-wrap items-center justify-between gap-3 p-5`}>
+    <section className={`${glass} flex flex-wrap items-center justify-between gap-3 p-4`}>
       <div className="flex items-center gap-3">
         <span
           aria-hidden
@@ -71,7 +71,9 @@ function Message({ text, cta }: { text: string; cta: string }) {
   );
 }
 
-// Kartu target dengan prioritas tertinggi (target pertama yang belum tercapai)
+// Kartu ringkas untuk target dengan prioritas tertinggi (target pertama yang belum tercapai).
+// Di layar lebar: banner gambar di atas (cocok untuk kolom samping). Di layar sempit:
+// ikon kecil di samping nama supaya tidak memakan banyak ruang vertikal.
 export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
   const [ready, setReady] = useState(false);
   const [targets, setTargets] = useState<Target[]>([]);
@@ -113,10 +115,12 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
   return (
     <section
       aria-label="Target utama"
-      className="grid overflow-hidden rounded-3xl border border-white/80 bg-white/60 shadow-lg shadow-indigo-900/10 backdrop-blur-sm sm:grid-cols-[14rem_1fr]"
+      className="overflow-hidden rounded-3xl border border-white/80 bg-white/60 shadow-lg shadow-indigo-900/10 backdrop-blur-sm"
     >
-      {/* Gambar */}
-      <div className={`relative isolate grid h-52 place-items-center overflow-hidden bg-gradient-to-b sm:h-auto sm:min-h-[20rem] ${theme.bg}`}>
+      {/* Banner gambar: hanya di layar lebar */}
+      <div
+        className={`relative isolate hidden h-40 place-items-center overflow-hidden bg-gradient-to-b lg:grid ${theme.bg}`}
+      >
         <UiImage
           icons={[art]}
           fallback={
@@ -124,14 +128,14 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
               icons={[info.icon]}
               fallback={t.name}
               fit="contain"
-              className="size-28 rounded-3xl text-5xl"
+              className="size-24 rounded-3xl text-5xl"
             />
           }
           fit={isCharacter ? "cover" : "contain"}
           className={
             isCharacter
               ? "absolute inset-0 size-full origin-top scale-110 object-[center_8%]"
-              : "absolute inset-0 size-full p-6"
+              : "absolute inset-0 size-full p-4"
           }
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-indigo-950/40 to-transparent" />
@@ -142,39 +146,45 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
         )}
       </div>
 
-      {/* Rincian */}
-      <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate">
-            <span
-              aria-hidden
-              className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-sm text-white"
-            >
-              ★
-            </span>
-            Target utama
-          </p>
-          {hasResources &&
-            (top.shortfall > 0 ? (
-              <Badge className="bg-amber-100 text-amber-800">Kurang {fmt(top.shortfall)} pull</Badge>
-            ) : (
-              <Badge className="bg-blue-100 text-blue-700">Cukup</Badge>
-            ))}
-        </div>
+      <div className="flex flex-col gap-3 p-4 lg:p-5">
+        <div className="flex items-center gap-3">
+          {/* Ikon kecil: hanya di layar sempit */}
+          <div
+            className={`relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-b lg:hidden ${theme.bg}`}
+          >
+            <UiImage icons={[info.icon]} fallback={t.name} className="size-full text-xl" />
+          </div>
 
-        <div>
-          <h2 className="truncate font-display text-3xl font-bold leading-tight">{t.name}</h2>
-          <p className="text-sm text-slate">
-            {isCharacter ? "Karakter" : "Senjata"} ·{" "}
-            {isCharacter ? "Character Event Wish" : "Weapon Event Wish"}
-          </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-slate">
+                <span
+                  aria-hidden
+                  className="grid size-5 place-items-center rounded-md bg-gradient-to-br from-amber-300 to-amber-500 text-xs text-white"
+                >
+                  ★
+                </span>
+                Target utama
+              </p>
+              {hasResources &&
+                (top.shortfall > 0 ? (
+                  <Badge className="bg-amber-100 text-amber-800">Kurang {fmt(top.shortfall)} pull</Badge>
+                ) : (
+                  <Badge className="bg-blue-100 text-blue-700">Cukup</Badge>
+                ))}
+            </div>
+            <h2 className="truncate font-display text-2xl font-bold leading-tight">{t.name}</h2>
+            <p className="truncate text-sm text-slate">
+              {isCharacter ? "Karakter · Character Event Wish" : "Senjata · Weapon Event Wish"}
+            </p>
+          </div>
         </div>
 
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate">
               Pity sekarang{" "}
-              <strong className="font-display text-xl tabular-nums text-ink">{top.pity}</strong>
+              <strong className="font-display text-lg tabular-nums text-ink">{top.pity}</strong>
               <span className="text-sm tabular-nums"> / {top.hardPity}</span>
             </span>
             {top.hasGuarantee && (
@@ -198,11 +208,10 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
               style={{ left: `${(cfg.softPity5 / cfg.hardPity5) * 100}%` }}
             />
           </div>
-          <p className="text-sm text-slate">Soft pity mulai di pull {cfg.softPity5}.</p>
         </div>
 
-        <dl className={`grid gap-3 ${hasResources ? "grid-cols-3" : "grid-cols-1"}`}>
-          <div>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+          <div className="col-span-2 flex flex-wrap items-baseline gap-x-2">
             <dt className="text-sm text-slate">Maksimal</dt>
             <dd className="font-display text-xl font-bold tabular-nums">{fmt(top.need)} pull</dd>
             <dd className="text-sm text-slate tabular-nums">
@@ -213,14 +222,12 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
             <>
               <div>
                 <dt className="text-sm text-slate">Tersedia</dt>
-                <dd className="font-display text-xl font-bold tabular-nums">
-                  {fmt(available)} pull
-                </dd>
+                <dd className="font-display text-lg font-bold tabular-nums">{fmt(available)} pull</dd>
               </div>
               <div>
                 <dt className="text-sm text-slate">{gap > 0 ? "Kurang" : "Sisa"}</dt>
                 <dd
-                  className={`font-display text-xl font-bold tabular-nums ${
+                  className={`font-display text-lg font-bold tabular-nums ${
                     gap > 0 ? "text-amber-700" : "text-emerald-700"
                   }`}
                 >
@@ -231,12 +238,12 @@ export default function PriorityTarget({ pulls }: { pulls: Pull[] }) {
           )}
         </dl>
         {!hasResources && (
-          <p className="-mt-2 text-sm text-slate">
+          <p className="-mt-1 text-sm text-slate">
             Isi primogem dan fate di halaman Target untuk melihat apakah pull-mu cukup.
           </p>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/target"
             className={`rounded-xl border border-ink/10 bg-white/80 px-4 py-2 text-sm font-medium hover:bg-white ${ring}`}
